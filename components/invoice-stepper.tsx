@@ -18,24 +18,22 @@ const STEPS = [
 ];
 
 const defaultData: InvoiceData = {
-  invoiceType: "tracked",
+  invoiceType: "Tracked time & expenses (T&M)",
   client: null,
   projects: [],
   hoursSettings: {
     includeHours: "all",
-    displayFormat: "project",
+    displayFormat: "By Project",
   },
   expensesSettings: {
     includeExpenses: "all",
-    displayFormat: "project",
+    displayFormat: "By Project",
   },
   invoiceDetails: {
     invoiceId: "INV-202511-678",
     poNumber: "",
     issueDate: new Date().toISOString().split("T")[0],
-    dueDate: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000)
-      .toISOString()
-      .split("T")[0],
+    dueDate: new Date().toISOString().split("T")[0],
     paymentTerms: "Net 30",
     subject: "",
   },
@@ -60,6 +58,8 @@ const defaultData: InvoiceData = {
 export function InvoiceStepper() {
   const [currentStep, setCurrentStep] = useState(0);
   const [invoiceData, setInvoiceData] = useState<InvoiceData>(defaultData);
+
+  console.log("invoiceData: ", invoiceData);
 
   const progress = ((currentStep + 1) / STEPS.length) * 100;
 
@@ -88,7 +88,7 @@ export function InvoiceStepper() {
       case 2:
         return <ReviewStep data={invoiceData} />;
       case 3:
-        return <SendStep data={invoiceData} onUpdate={handleUpdateData} />;
+        return <SendStep data={invoiceData} setCurrentStep={setCurrentStep} onUpdate={handleUpdateData} />;
       default:
         return null;
     }
@@ -97,16 +97,21 @@ export function InvoiceStepper() {
   return (
     <div className="mx-auto max-w-5xl">
       <div className="mb-8">
-        <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="mb-6">
           <h1 className="text-4xl font-bold text-foreground">Create Invoice</h1>
           <span className="text-sm text-muted-foreground">
             Step {currentStep + 1} of {STEPS.length}
           </span>
         </div>
+        <div className="flex items-center justify-between">
+          {
+            STEPS?.map((st, i) => <p key={st?.id} className={`${currentStep >= i && "text-primary"}`}>{st?.label}</p>)
+          }
+        </div>
         <Progress value={progress} className="h-2" />
       </div>
 
-      <div className="mb-8 flex flex-wrap gap-4 items-center">
+      {/* <div className="mb-8 flex flex-wrap gap-4 items-center">
         {STEPS.map((step, index) => (
           <div key={step.id} className="flex items-center gap-3">
             <div
@@ -138,7 +143,7 @@ export function InvoiceStepper() {
             )}
           </div>
         ))}
-      </div>
+      </div> */}
 
       <div>{renderStep()}</div>
 

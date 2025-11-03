@@ -24,12 +24,16 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
+import { CircleQuestionMarkIcon } from "lucide-react";
 import {
-  BadgeQuestionMark,
-  CircleQuestionMarkIcon,
-  FileQuestionMark,
-} from "lucide-react";
-import { CLIENTS, DISPLAY_EXPENSES, DISPLAY_HOURS, INCLUDE_EXPENSES, INCLUDE_HOURS, INVOICE_TYPES, PROJECTS } from "@/data";
+  CLIENTS,
+  DISPLAY_EXPENSES,
+  DISPLAY_HOURS,
+  INCLUDE_EXPENSES,
+  INCLUDE_HOURS,
+  INVOICE_TYPES,
+  PROJECTS,
+} from "@/data";
 
 interface SetupStepProps {
   data: InvoiceData;
@@ -41,8 +45,12 @@ export function SetupStep({ data, onUpdate }: SetupStepProps) {
     any,
     string
   > | null>(null);
-  const [selectedProjects, setSelectedProjects] = useState(["1"]);
-  const [selectInvoiceType, setSelectInvoiceType] = useState<string | null>("");
+  const [selectedProjects, setSelectedProjects] = useState(
+    data?.projects?.map((p) => p?.id)
+  );
+  const [selectInvoiceType, setSelectInvoiceType] = useState<string | null>(
+    data?.invoiceType
+  );
   const [isSelectedAllProject, setIsSelectedAllProject] =
     useState<boolean>(false);
 
@@ -52,9 +60,10 @@ export function SetupStep({ data, onUpdate }: SetupStepProps) {
       return setSelectedClient(null);
     }
     setSelectedClient(client);
+    onUpdate({ client });
     /* setSearchClient(client.name);
     setOpenDropdown(false);
-    onUpdate({ client }); */
+    ; */
   };
 
   const handleProjectToggle = (projectId: string) => {
@@ -69,7 +78,11 @@ export function SetupStep({ data, onUpdate }: SetupStepProps) {
 
   const handleSelectAllProject = (selectAll: boolean) => {
     if (selectAll) {
-      setSelectedProjects(PROJECTS?.map((p) => p.id));
+      const projectIds = PROJECTS?.map((p) => p.id);
+      setSelectedProjects(projectIds);
+      onUpdate({
+        projects: PROJECTS,
+      });
     } else {
       setSelectedProjects([]);
     }
@@ -100,6 +113,7 @@ export function SetupStep({ data, onUpdate }: SetupStepProps) {
           </h2>
           <div className="space-y-3">
             <RadioGroup
+              defaultValue={selectInvoiceType || ""}
               onValueChange={(value) => setSelectInvoiceType(value)}
               className="grid lg:grid-cols-2"
             >
@@ -132,7 +146,7 @@ export function SetupStep({ data, onUpdate }: SetupStepProps) {
               ))}
             </RadioGroup>
 
-            <div className="flex items-center gap-4 p-4 rounded-lg border-1 border-amber-300/30 bg-amber-300/10">
+            <div className="flex items-center gap-4 p-4 rounded-lg border border-amber-300/30 bg-amber-300/10">
               <Checkbox id="Recurring invoice" />
               <div className="flex-1 flex justify-between items-center">
                 <div>
@@ -199,68 +213,6 @@ export function SetupStep({ data, onUpdate }: SetupStepProps) {
                 </button>
               </div>
             )}
-
-            {/* <div className="relative">
-            <Button
-              variant="outline"
-              className="w-full justify-between text-foreground hover:bg-muted bg-transparent"
-              onClick={() => setOpenDropdown(!openDropdown)}
-            >
-              {searchClient}
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 14l-7 7m0 0l-7-7m7 7V3"
-                />
-              </svg>
-            </Button>
-            {openDropdown && (
-              <div className="absolute z-10 top-full mt-2 w-full bg-background border rounded-lg shadow-lg">
-                {CLIENTS.map((client) => (
-                  <button
-                    key={client.id}
-                    onClick={() => handleClientSelect(client)}
-                    className="w-full text-left px-4 py-3 hover:bg-muted transition-colors border-b last:border-0"
-                  >
-                    <div className="font-medium text-foreground">
-                      {client.name}
-                    </div>
-                    <div className="text-sm text-muted-foreground">
-                      {client.contact} • {client.email}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {selectedClient && (
-            <div className="rounded-lg bg-green-50 p-4 border border-green-200">
-              <div className="font-semibold text-green-900">
-                {selectedClient.name}
-              </div>
-              <div className="text-sm text-green-700">
-                {selectedClient.contact} • {selectedClient.email}
-              </div>
-              <button
-                onClick={() => {
-                  setSelectedClient(null);
-                  setSearchClient("");
-                  onUpdate({ client: null });
-                }}
-                className="mt-2 text-sm text-green-600 hover:text-green-700 font-medium"
-              >
-                ✕ Change
-              </button>
-            </div>
-          )} */}
           </div>
         </div>
       </Card>
@@ -268,7 +220,7 @@ export function SetupStep({ data, onUpdate }: SetupStepProps) {
       {/* Projects */}
       <Card className="p-4">
         <div>
-          <h2 className="mb-4 text-lg font-bold text-foreground">Projects</h2>
+          <h2 className="text-lg font-bold text-foreground">Projects</h2>
           <div className="flex justify-between items-center mb-4">
             <p className="text-sm text-muted-foreground">
               Select projects to include in this invoice
@@ -321,7 +273,7 @@ export function SetupStep({ data, onUpdate }: SetupStepProps) {
             </Table>
           </div>
 
-          <div className="mt-4 rounded-lg bg-blue-50 p-6 border border-blue-200">
+          <div className="mt-4 rounded-lg bg-blue-50 p-4 border border-blue-200">
             <div className="text-sm font-bold text-blue-900 mb-3">
               Preview: What will be included
             </div>
@@ -358,7 +310,7 @@ export function SetupStep({ data, onUpdate }: SetupStepProps) {
           Time & Expense Settings
         </h2>
         <div className="grid gap-6 md:grid-cols-2">
-          <Card className="p-6 border">
+          <Card className="p-6 gap-0 border">
             <h3 className="flex items-center gap-2 mb-4 font-bold text-foreground">
               Hours to Include
               <CircleQuestionMarkIcon
@@ -366,17 +318,27 @@ export function SetupStep({ data, onUpdate }: SetupStepProps) {
                 className="text-muted-foreground"
               />
             </h3>
-            <div className="space-y-3">
-              <RadioGroup>
+            <div className="">
+              <RadioGroup
+                onValueChange={(value) =>
+                  onUpdate({
+                    hoursSettings: {
+                      ...data?.hoursSettings,
+                      includeHours: value,
+                    },
+                  })
+                }
+                defaultValue={data?.hoursSettings?.includeHours}
+              >
                 {INCLUDE_HOURS?.map(({ value, label, desc }) => (
                   <label
                     key={value}
                     className="flex items-start gap-3 cursor-pointer p-3 rounded-lg hover:bg-muted/50 transition-colors"
                   >
                     <RadioGroupItem
-                      value={value}
                       id={`hours-${value}`}
                       className="mt-1"
+                      value={value}
                     />
                     <div className="flex-1">
                       <Label
@@ -394,15 +356,25 @@ export function SetupStep({ data, onUpdate }: SetupStepProps) {
           </Card>
 
           <Card className="p-6 border">
-            <h3 className="flex items-center gap-2 mb-4 font-bold text-foreground">
+            <h3 className="flex items-center gap-2 font-bold text-foreground">
               Hours Display
               <CircleQuestionMarkIcon
                 size={14}
                 className="text-muted-foreground"
               />
             </h3>
-            <div className="space-y-2">
-              <RadioGroup>
+            <div className="">
+              <RadioGroup
+                onValueChange={(value) =>
+                  onUpdate({
+                    hoursSettings: {
+                      ...data?.hoursSettings,
+                      displayFormat: value,
+                    },
+                  })
+                }
+                defaultValue={data?.hoursSettings?.displayFormat}
+              >
                 {DISPLAY_HOURS.map((format) => (
                   <label
                     key={format?.id}
@@ -427,15 +399,25 @@ export function SetupStep({ data, onUpdate }: SetupStepProps) {
           </Card>
 
           <Card className="p-6 border">
-            <h3 className="flex items-center gap-2 mb-4 font-bold text-foreground">
+            <h3 className="flex items-center gap-2 font-bold text-foreground">
               Expenses to Include
               <CircleQuestionMarkIcon
                 size={14}
                 className="text-muted-foreground"
               />
             </h3>
-            <div className="space-y-3">
-              <RadioGroup>
+            <div className="">
+              <RadioGroup
+                onValueChange={(value) =>
+                  onUpdate({
+                    expensesSettings: {
+                      ...data?.expensesSettings,
+                      includeExpenses: value,
+                    },
+                  })
+                }
+                defaultValue={data?.expensesSettings?.includeExpenses}
+              >
                 {INCLUDE_EXPENSES.map(({ value, label, desc }) => (
                   <label
                     key={value}
@@ -461,7 +443,7 @@ export function SetupStep({ data, onUpdate }: SetupStepProps) {
             </div>
           </Card>
           <Card className="p-6 border">
-            <h3 className="flex items-center gap-2 mb-4 mt-6 font-bold text-foreground">
+            <h3 className="flex items-center gap-2 font-bold text-foreground">
               Expenses Display{" "}
               <CircleQuestionMarkIcon
                 size={14}
@@ -469,7 +451,17 @@ export function SetupStep({ data, onUpdate }: SetupStepProps) {
               />
             </h3>
             <div className="space-y-2">
-              <RadioGroup>
+              <RadioGroup
+                onValueChange={(value) =>
+                  onUpdate({
+                    expensesSettings: {
+                      ...data?.expensesSettings,
+                      displayFormat: value,
+                    },
+                  })
+                }
+                defaultValue={data?.expensesSettings?.displayFormat}
+              >
                 {DISPLAY_EXPENSES.map((format) => (
                   <label
                     key={format?.id}

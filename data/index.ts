@@ -53,29 +53,6 @@ export const INVOICE_TYPES: TInvoiceType[] = [
   },
 ];
 
-export const DISPLAY_EXPENSES = [
-  {
-    id: "1",
-    title: "By category",
-    description: "Group by expense type",
-  },
-  {
-    id: "2",
-    title: "By person",
-    description: "Group by team member",
-  },
-  {
-    id: "3",
-    title: "By Project",
-    description: "One line per project",
-  },
-  {
-    id: "4",
-    title: "Detailed (each entry)",
-    description: "Every expense listed",
-  },
-];
-
 export const DISPLAY_HOURS = [
   {
     id: "1",
@@ -122,5 +99,78 @@ export const INCLUDE_EXPENSES = [
     value: "none",
     label: "Do not include any expenses",
     desc: "Skip expenses, time only",
+  },
+];
+
+export const DISPLAY_EXPENSES = [
+  {
+    id: "1",
+    title: "By category",
+    description: "Group by expense type",
+  },
+  {
+    id: "2",
+    title: "By person",
+    description: "Group by team member",
+  },
+  {
+    id: "3",
+    title: "By Project",
+    description: "One line per project",
+  },
+  {
+    id: "4",
+    title: "Detailed (each entry)",
+    description: "Every expense listed",
+  },
+];
+
+
+export const INVOICE_NOTES = [
+  {
+    field: "invoiceNote",
+    title: "Invoice Notes",
+    placeholder: "Enter invoice notes...",
+  },
+  {
+    field: "paymentInstructions",
+    title: "Payment Instructions",
+    placeholder: "Enter payment instructions...",
+  },
+  {
+    field: "termsConditions",
+    title: "Terms & Conditions",
+    placeholder: "Enter terms & conditions...",
+  },
+  {
+    field: "thankYouMessage",
+    title: "Thank You Message",
+    placeholder: "Thank you message...",
+  },
+  {
+    field: "remittanceInfo",
+    title: "Remittance Information",
+    placeholder: "Enter remittance information...",
+  },
+];
+
+export const LINE_ITEMS = [
+  {
+    id: "1",
+    type: "Service",
+    description: "Website Redesign - Development Services",
+    quantity: 45.5,
+    unitPrice: 75,
+    amount: 3412.5,
+    project: "Website Redesign",
+  },
+  {
+    id: "2",
+    type: "Product",
+    description: "Website Redesign - Project Expenses",
+    quantity: 1,
+    unitPrice: 250,
+    amount: 250.0,
+    project: "Website Redesign",
   },
 ];

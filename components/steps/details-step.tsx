@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { InvoiceData } from "@/types/invoice";
+import type { ILineItem, InvoiceData, IProject } from "@/types/invoice";
 import { Calendar, ChevronDown } from "lucide-react";
 import {
   Table,
@@ -24,35 +24,16 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
+import CalculationBreakdown from "../helperComponents/CalculationBreakdown";
+import { INVOICE_NOTES } from "@/data";
 
 interface DetailsStepProps {
   data: InvoiceData;
   onUpdate: (updates: Partial<InvoiceData>) => void;
 }
 
-const LINE_ITEMS = [
-  {
-    id: "1",
-    type: "Service",
-    description: "Website Redesign - Development Services",
-    quantity: 45.5,
-    unitPrice: 75,
-    amount: 3412.5,
-    project: "Website Redesign",
-  },
-  {
-    id: "2",
-    type: "Product",
-    description: "Website Redesign - Project Expenses",
-    quantity: 1,
-    unitPrice: 250,
-    amount: 250.0,
-    project: "Website Redesign",
-  },
-];
-
 export function DetailsStep({ data, onUpdate }: DetailsStepProps) {
-  const [lineItems, setLineItems] = useState(LINE_ITEMS);
+  const [lineItems, setLineItems] = useState<ILineItem[]>([]); // LINE_ITEMS
   const [expandedSections, setExpandedSections] = useState<
     Record<string, boolean>
   >({
@@ -78,12 +59,22 @@ export function DetailsStep({ data, onUpdate }: DetailsStepProps) {
   });
 
   const handleDetailChange = (field: string, value: string) => {
-    onUpdate({
-      invoiceDetails: {
-        ...data.invoiceDetails,
-        [field]: value,
-      },
-    });
+    if (field === "date") {
+      onUpdate({
+        invoiceDetails: {
+          ...data.invoiceDetails,
+          ["dueDate"]: value,
+          ["issueDate"]: value,
+        },
+      });
+    } else {
+      onUpdate({
+        invoiceDetails: {
+          ...data.invoiceDetails,
+          [field]: value,
+        },
+      });
+    }
   };
 
   const handleAddLineItem = () => {
@@ -152,20 +143,8 @@ export function DetailsStep({ data, onUpdate }: DetailsStepProps) {
 
   return (
     <div className="space-y-8">
-
       {/* Calculation breakdown */}
-      <div className="p-4 rounded-lg border border-primary/20 bg-primary/10">
-        <h2 className="text-primary/75">Calculation Breakdown</h2>
-        <div className="flex justify-between w-full">
-          <p>Subtotal:</p>
-          <p>$3662.50</p>
-        </div>
-        <p className="h-px bg-primary/15 text-primary my-2"/>
-        <div className="flex justify-between w-full">
-          <p>Total:</p>
-          <p>$3662.50</p>
-        </div>
-      </div>
+      <CalculationBreakdown projects={data?.projects} />
 
       {/* Invoice Details Section */}
       <Card className="p-6">
@@ -193,8 +172,11 @@ export function DetailsStep({ data, onUpdate }: DetailsStepProps) {
                   <Input
                     id="invoice-id"
                     className="md:w-[60%]"
-                    value="INV-202511-678"
-                    readOnly
+                    value={data?.invoiceDetails?.invoiceId}
+                    // readOnly
+                    onChange={(e) =>
+                      handleDetailChange("invoiceId", e.target.value)
+                    }
                   />
                 </div>
 
@@ -210,6 +192,10 @@ export function DetailsStep({ data, onUpdate }: DetailsStepProps) {
                     id="po-number"
                     className="md:w-[60%]"
                     placeholder="Enter PO number"
+                    value={data?.invoiceDetails?.poNumber}
+                    onChange={(e) =>
+                      handleDetailChange("poNumber", e.target.value)
+                    }
                   />
                 </div>
 
@@ -225,7 +211,11 @@ export function DetailsStep({ data, onUpdate }: DetailsStepProps) {
                     id="issue-date"
                     className="md:w-[60%]"
                     type="date"
-                    value="2025-11-02"
+                    value={data?.invoiceDetails?.issueDate}
+                    onChange={(e) => {
+                      console.log("e.target.value: ", e.target.value);
+                      handleDetailChange("date", e.target.value);
+                    }}
                   />
                 </div>
 
@@ -237,7 +227,12 @@ export function DetailsStep({ data, onUpdate }: DetailsStepProps) {
                   >
                     Payment Terms
                   </Label>
-                  <Select defaultValue="net30">
+                  <Select
+                    defaultValue="net30"
+                    onValueChange={(value) =>
+                      handleDetailChange("paymentTerms", value)
+                    }
+                  >
                     <SelectTrigger
                       id="payment-terms"
                       className="w-full md:w-[60%]"
@@ -263,7 +258,10 @@ export function DetailsStep({ data, onUpdate }: DetailsStepProps) {
                   <Input
                     id="subject"
                     className="md:w-[60%]"
-                    value="Invoice for TechCorp Solutions"
+                    placeholder="Enter subject"
+                    value={`${
+                      data?.client ? `Invoice for ${data?.client?.name}` : ""
+                    }`}
                   />
                 </div>
               </div>
@@ -276,7 +274,10 @@ export function DetailsStep({ data, onUpdate }: DetailsStepProps) {
                     Invoice For
                   </Label>
                   <div className="md:w-[60%] flex md:items-center gap-2">
-                    <Input value="TechCorp Solutions" readOnly />
+                    <Input
+                      value={data?.client ? data?.client.name : ""}
+                      readOnly
+                    />
                     <Button variant="link" className="text-blue-600 px-0">
                       Change
                     </Button>
@@ -548,33 +549,7 @@ export function DetailsStep({ data, onUpdate }: DetailsStepProps) {
 
       {/* Notes Sections */}
       <div className="space-y-4">
-        {[
-          {
-            field: "invoiceNote",
-            title: "Invoice Notes",
-            placeholder: "Enter invoice notes...",
-          },
-          {
-            field: "paymentInstructions",
-            title: "Payment Instructions",
-            placeholder: "Enter payment instructions...",
-          },
-          {
-            field: "termsConditions",
-            title: "Terms & Conditions",
-            placeholder: "Enter terms & conditions...",
-          },
-          {
-            field: "thankYouMessage",
-            title: "Thank You Message",
-            placeholder: "Thank you message...",
-          },
-          {
-            field: "remittanceInfo",
-            title: "Remittance Information",
-            placeholder: "Enter remittance information...",
-          },
-        ].map(({ field, title, placeholder }) => (
+        {INVOICE_NOTES.map(({ field, title, placeholder }) => (
           <div key={field} className="border rounded-lg overflow-hidden">
             {/* Header with collapse button */}
             <div className="flex items-center justify-between bg-muted/30 px-6 py-4">
